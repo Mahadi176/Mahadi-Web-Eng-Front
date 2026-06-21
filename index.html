@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Oil Consumption Monitoring & Optimization System</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col">
+
+    <header class="border-b border-slate-800 bg-slate-950/50 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="p-2 bg-emerald-600 rounded-lg text-white font-bold text-xl">🛢️</div>
+                <div>
+                    <h1 class="text-lg font-bold text-white tracking-tight">Smart Oil Consumption Monitoring System</h1>
+                    <p class="text-xs text-slate-400">Monitoring & Optimization</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span id="user-badge" class="text-sm bg-slate-800 px-3 py-1.5 rounded-full border border-slate-700 text-emerald-400">
+                    ● Active User
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 lg:p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+        
+        <div class="space-y-6 lg:col-span-1">
+            
+            <section class="bg-slate-950 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <div class="flex items-center space-x-2 mb-4">
+                    <span class="text-xl">📝</span>
+                    <h2 class="text-xl font-bold text-white">Log Oil Usage</h2>
+                </div>
+                <p class="text-xs text-slate-400 mb-4 italic">Note: System currently relies on manual data entry (IoT coming soon).</p>
+                
+                <form id="consumption-form" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Sector / Category</label>
+                        <select id="category" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-slate-200 focus:outline-none focus:border-emerald-500 transition">
+                            <option value="Household">🏠 Household</option>
+                            <option value="Vehicle">🚗 Vehicle / Fleet</option>
+                            <option value="Industrial">🏭 Industrial / Factory</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Consumption Amount (Liters)</label>
+                        <input id="amount" type="number" step="any" required min="1" placeholder="e.g. 45" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-slate-200 focus:outline-none focus:border-emerald-500 transition">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Date</label>
+                        <input id="log-date" type="date" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-slate-200 focus:outline-none focus:border-emerald-500 transition">
+                    </div>
+
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-medium py-2.5 px-4 rounded-xl shadow-lg transition duration-200 cursor-pointer">
+                        Add to Data Pipeline
+                    </button>
+                </form>
+            </section>
+
+            <section class="bg-slate-950 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <div class="flex items-center space-x-2 mb-4">
+                    <span class="text-xl">🎯</span>
+                    <h2 class="text-xl font-bold text-white">Reduction Goals</h2>
+                </div>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1">Set Reduction Target (%)</label>
+                        <div class="flex items-center space-x-3">
+                            <input id="goal-range" type="range" min="5" max="75" value="30" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+                            <span id="goal-value" class="text-lg font-bold text-emerald-400 w-12 text-right">30%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="p-3 bg-slate-900/50 rounded-xl border border-slate-800/80">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-400">Current Progress</span>
+                            <span id="progress-text" class="font-medium text-amber-400">Calculating...</span>
+                        </div>
+                        <div class="w-full bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                            <div id="progress-bar" class="bg-gradient-to-r from-amber-500 to-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="lg:col-span-2 space-y-6">
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl flex items-center space-x-3">
+                    <div class="p-3 bg-blue-500/10 text-blue-400 rounded-lg text-xl">📊</div>
+                    <div>
+                        <p class="text-xs text-slate-400 font-medium">Total Usage (Month)</p>
+                        <p id="stat-total" class="text-xl font-bold text-white">0 L</p>
+                    </div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl flex items-center space-x-3">
+                    <div class="p-3 bg-purple-500/10 text-purple-400 rounded-lg text-xl">🔮</div>
+                    <div>
+                        <p class="text-xs text-slate-400 font-medium">AI ML Forecast (Next Month)</p>
+                        <p id="stat-forecast" class="text-xl font-bold text-purple-400">0 L</p>
+                    </div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl flex items-center space-x-3">
+                    <div class="p-3 bg-rose-500/10 text-rose-400 rounded-lg text-xl">⚠️</div>
+                    <div>
+                        <p class="text-xs text-slate-400 font-medium">Anomaly Status</p>
+                        <p id="stat-anomaly" class="text-sm font-semibold text-emerald-400">Nominal Patterns</p>
+                    </div>
+                </div>
+            </div>
+
+            <section class="bg-slate-950 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <div class="flex justify-between items-center mb-4">
+                    <div class="flex items-center space-x-2">
+                        <span class="text-xl">📈</span>
+                        <h2 class="text-xl font-bold text-white">Interactive Visualization Dashboard</h2>
+                    </div>
+                    <span class="text-xs bg-slate-800 px-2 py-1 rounded text-slate-400 font-mono">Engine</span>
+                </div>
+                <div class="relative h-64 w-full">
+                    <canvas id="analyticsChart"></canvas>
+                </div>
+            </section>
+
+            <section class="bg-slate-950 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <div class="flex items-center space-x-2 mb-4">
+                    <span class="text-xl">🤖</span>
+                    <h2 class="text-xl font-bold text-white">AI-Based Predictions & Recommendations</h2>
+                </div>
+                
+                <div id="recommendations-container" class="space-y-3">
+                    <div class="flex gap-3 p-3 bg-slate-900 rounded-xl border-l-4 border-emerald-500">
+                        <span class="text-emerald-400 text-lg">💡</span>
+                        <div>
+                            <h4 class="text-sm font-semibold text-slate-200">System Ready</h4>
+                            <p class="text-xs text-slate-400 mt-0.5">Please populate metrics above. The integrated scikit-learn mock parser analyzes variance trends iteratively.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="bg-slate-950 border-t border-slate-800 mt-auto py-4 text-center text-xs text-slate-500">
+        <p>Department of Computer Science and Engineering — Daffodil Institute of IT</p>
+    </footer>
+
+    <script>
+        // Seed initial simulation historical data matching requirements profile
+        let consumptionData = [
+            { category: 'Household', amount: 35, date: '2026-06-01' },
+            { category: 'Vehicle', amount: 120, date: '2026-06-03' },
+            { category: 'Industrial', amount: 450, date: '2026-06-05' },
+            { category: 'Household', amount: 40, date: '2026-06-08' },
+            { category: 'Vehicle', amount: 110, date: '2026-06-10' },
+            { category: 'Industrial', amount: 490, date: '2026-06-12' }
+        ];
+
+        let chartInstance = null;
+
+        // Dom components setup
+        document.getElementById('log-date').valueAsDate = new Date();
+        const goalRange = document.getElementById('goal-range');
+        const goalValue = document.getElementById('goal-value');
+
+        goalRange.addEventListener('input', (e) => {
+            goalValue.textContent = `${e.target.value}%`;
+            processAnalyticsEngine();
+        });
+
+        // Form pipeline controller
+        document.getElementById('consumption-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const category = document.getElementById('category').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+            const date = document.getElementById('log-date').value;
+
+            if(amount > 0 && date) {
+                consumptionData.push({ category, amount, date });
+                document.getElementById('amount').value = '';
+                processAnalyticsEngine();
+            }
+        });
+
+        // Modular calculation framework architecture (Simulating local analytics & ML metrics)
+        function processAnalyticsEngine() {
+            const categories = ['Household', 'Vehicle', 'Industrial'];
+            const totals = { Household: 0, Vehicle: 0, Industrial: 0 };
+            let absoluteTotal = 0;
+
+            consumptionData.forEach(item => {
+                if(totals[item.category] !== undefined) {
+                    totals[item.category] += item.amount;
+                    absoluteTotal += item.amount;
+                }
+            });
+
+            // Update Metric Badges
+            document.getElementById('stat-total').textContent = `${absoluteTotal.toFixed(0)} L`;
+            
+            // Simulating Linear Regression Forecasting Profile
+            const forecastValue = absoluteTotal * (1 - (parseInt(goalRange.value) / 100)) * 1.05;
+            document.getElementById('stat-forecast').textContent = `${forecastValue.toFixed(0)} L`;
+
+            // Anomaly state validation
+            const latestEntry = consumptionData[consumptionData.length - 1];
+            const anomalyBadge = document.getElementById('stat-anomaly');
+            if (latestEntry && latestEntry.amount > 300 && latestEntry.category !== 'Industrial') {
+                anomalyBadge.textContent = "Abnormal Spike Detected!";
+                anomalyBadge.className = "text-sm font-semibold text-rose-400 animate-pulse";
+            } else {
+                anomalyBadge.textContent = "Nominal Patterns";
+                anomalyBadge.className = "text-sm font-semibold text-emerald-400";
+            }
+
+            // Target goal meter processing
+            const baselineSystemValue = 1500; 
+            const dynamicProgress = Math.min((absoluteTotal / baselineSystemValue) * 100, 100);
+            document.getElementById('progress-bar').style.width = `${dynamicProgress}%`;
+            document.getElementById('progress-text').textContent = `${dynamicProgress.toFixed(0)}% to Maximum Threshold`;
+
+            // Dynamic Suggestion matrix parser logic
+            generateAISuggestions(totals, parseInt(goalRange.value), latestEntry);
+
+            // Re-render dashboard graphics view 
+            renderChartDisplay(totals);
+        }
+
+        function generateAISuggestions(totals, reductionTarget, latest) {
+            const container = document.getElementById('recommendations-container');
+            container.innerHTML = ''; // reset element context
+
+            let tips = [
+                {
+                    title: "Optimization Target Calibrated",
+                    desc: `To achieve your requested ${reductionTarget}% operational drop, predictive sequencing advises restricting peak processing hours.`,
+                    icon: "🎯", color: "border-blue-500 text-blue-400"
+                }
+            ];
+
+            if(totals.Industrial > totals.Vehicle && totals.Industrial > totals.Household) {
+                tips.push({
+                    title: "Industrial Sector Prioritization",
+                    desc: "Industrial volume constitutes the highest load element. Fine-tune thermal plant variables to curb usage leaks.",
+                    icon: "🏭", color: "border-amber-500 text-amber-400"
+                });
+            }
+
+            if(latest && latest.amount > 200) {
+                tips.push({
+                    title: "Abnormal Consumption Flagged",
+                    desc: `High transaction entry of ${latest.amount}L logged for ${latest.category}. Verify hardware seal compliance.`,
+                    icon: "⚠️", color: "border-rose-500 text-rose-400"
+                });
+            } else {
+                tips.push({
+                    title: "Efficiency Strategy Clear",
+                    desc: "Usage standard tracking matches target curve profiles. Maintain baseline processing speeds.",
+                    icon: "✨", color: "border-emerald-500 text-emerald-400"
+                });
+            }
+
+            tips.forEach(tip => {
+                container.innerHTML += `
+                    <div class="flex gap-3 p-3 bg-slate-900 rounded-xl border-l-4 ${tip.color.split(' ')[0]}">
+                        <span class="${tip.color.split(' ')[1]} text-lg">${tip.icon}</span>
+                        <div>
+                            <h4 class="text-sm font-semibold text-slate-200">${tip.title}</h4>
+                            <p class="text-xs text-slate-400 mt-0.5">${tip.desc}</p>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function renderChartDisplay(totals) {
+            const ctx = document.getElementById('analyticsChart').getContext('2d');
+            
+            if(chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(totals),
+                    datasets: [{
+                        label: 'Aggregated Oil Logs (Liters)',
+                        data: Object.values(totals),
+                        backgroundColor: [
+                            'rgba(52, 211, 153, 0.65)',  // Emerald
+                            'rgba(96, 165, 250, 0.65)',  // Blue
+                            'rgba(167, 139, 250, 0.65)'  // Purple
+                        ],
+                        borderColor: [
+                            '#10b981',
+                            '#3b82f6',
+                            '#8b5cf6'
+                        ],
+                        borderWidth: 1.5,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: '#94a3b8', font: { family: 'Inter' } } }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: 'rgba(51, 65, 85, 0.3)' },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#94a3b8' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize display configuration on layout startup load
+        window.addEventListener('DOMContentLoaded', () => {
+            processAnalyticsEngine();
+        });
+    </script>
+</body>
+</html>
